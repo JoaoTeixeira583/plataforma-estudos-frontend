@@ -4,7 +4,7 @@ import {excluirAnotacao, listarAnotacoesPorMateria} from "../services/anotacaoSe
 import {criarPergunta} from "../services/perguntaService";
 import {atualizarPergunta} from "../services/perguntaService";
 import {deletarPergunta} from "../services/perguntaService";
-import { gerarPerguntas } from "../services/perguntaService";
+import  GerarPerguntas  from "./GerarPerguntas";
 
 function Perguntas({ materiaSelecionada, onVoltar }) {
     const [perguntas, setPerguntas] = useState([]);
@@ -137,6 +137,15 @@ function Perguntas({ materiaSelecionada, onVoltar }) {
         } catch (error) {
             setMensagemExclusao('Erro ao excluir pergunta: ' + error.message)
         }
+    }
+
+    if(mostrarGerarPerguntas){
+       return(
+        <GerarPerguntas
+          materiaSelecionada={materiaSelecionada}
+          onVoltar={() => setMostrarGerarPerguntas(false)}
+        />
+       ) 
     }
 
     return(

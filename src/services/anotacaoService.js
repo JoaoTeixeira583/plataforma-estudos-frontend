@@ -36,3 +36,36 @@ export async function criarAnotacao(token, materiaId, titulo, conteudo) {
 
     return dados;
 }
+
+export async function atualizarAnotacao(token, anotacaoId, titulo, conteudo) {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/anotacoes/${anotacaoId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ titulo, conteudo })
+    });
+
+    const dados = await response.json();
+
+    if(!response.ok){
+        throw new Error(dados.mensagem || 'Erro ao atualizar anotação');
+    }
+
+    return dados;
+}
+
+export async function excluirAnotacao(token, anotacaoId) {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/anotacoes/${anotacaoId}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if(!response.ok){
+        const dados = await response.json();
+        throw new Error(dados.mensagem || 'Erro ao excluir anotação');
+    }
+}

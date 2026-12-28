@@ -5,6 +5,9 @@ import { criarMateria } from "../services/materiaService";
 import './Dashboard.css';
 import {listarAnotacoesPorMateria} from "../services/anotacaoService";
 import {criarAnotacao} from "../services/anotacaoService";
+import {atualizarAnotacao} from "../services/anotacaoService";
+import {excluirAnotacao} from "../services/anotacaoService";
+import Perguntas from './Perguntas';
 
 function Dashboard() {
 
@@ -16,6 +19,10 @@ function Dashboard() {
    const [titulo, setTitulo] = useState('');
    const [conteudo, setConteudo] = useState('');
    const [mensagemAnotacao, setMensagemAnotacao] = useState('');
+   const [anotacaoEmEdicao, setAnotacaoEmEdicao] = useState(null);
+   const [mensagemEdicao, setMensagemEdicao] = useState('');
+   const [mensagemExclusao, setMensagemExclusao] = useState('');
+   const [mostrarPerguntas, setMostrarPerguntas] = useState(false);
 
    // serve para executar uma ação depois que o react mostra a tela
    useEffect(() => {
@@ -92,6 +99,65 @@ function Dashboard() {
         } catch (error) {
             setMensagemAnotacao('Erro ao criar anotação: ' + error.message);
         }  
+   }
+
+   async function enviarFormularioEdicao(event){
+      event.preventDefault();
+      setMensagemEdicao('');
+
+      const token = localStorage.getItem('token');
+
+      if(!token) {
+          setMensagemEdicao('Usuário não autenticado. Faça login novamente.');
+          return;
+      } 
+      if(!anotacaoEmEdicao) {
+           setMensagemEdicao('Nenhuma anotação selecionada para edição.');
+        return;
+      }
+
+      try{
+        const anotacaoAtualizada = await atualizarAnotacao(token, anotacaoEmEdicao.id, anotacaoEmEdicao.titulo, anotacaoEmEdicao.conteudo);
+        // Atualiza a lista de anotações com a anotação editada
+        setAnotacoes(anotacoes.map(anotacao => 
+            anotacao.id === anotacaoAtualizada.id ? anotacaoAtualizada : anotacao
+        ));
+        setAnotacaoEmEdicao(null); // Limpa a anotação em edição após atualizar
+        setMensagemEdicao('Anotação atualizada com sucesso!');
+
+      }catch(error){
+        setMensagemEdicao('Erro ao editar anotação: ' + error.message);
+      }
+   }
+
+   async function handleExcluirAnotacao(anotacaoId){
+      const confirmar = window.confirm('Tem certeza que deseja excluir esta anotação?');
+      
+      if(!confirmar){
+        return;
+      }
+
+      setMensagemEdicao('');
+      setMensagemExclusao('');
+
+      const token = localStorage.getItem('token');
+        if(!token) {
+           setMensagemExclusao('Usuário não autenticado. Faça login novamente.');
+           return;
+        }
+
+        try{
+            await excluirAnotacao(token, anotacaoId);
+            // essa linha remove a anotação da lista de anotações sem precisar recarregar a página
+            setAnotacoes(anotacoes.filter(anotacao => anotacao.id !== anotacaoId));
+            setMensagemExclusao('Anotação excluída com sucesso!');
+        }catch(error){
+            setMensagemExclusao('Erro ao excluir anotação: ' + error.message);
+        }
+   }
+
+   if(mostrarPerguntas) {
+      return <Perguntas materiaSelecionada={materiaSelecionada} onVoltar={() => setMostrarPerguntas(false)} />;
    }
 
     return (
@@ -199,6 +265,14 @@ function Dashboard() {
                     <section className="dashboard-notes" aria-labelledby="notes-title">
                         <h2 id="notes-title">Anotações de {materiaSelecionada.nome}</h2>
 
+                        {mensagemExclusao && (
+                            <p role="status">{mensagemExclusao}</p>
+                        )}
+
+                         {mensagemEdicao && (
+                            <p role="status">{mensagemEdicao}</p>
+                        )}
+
                         <form onSubmit={enviarFormularioAnotacao}>
                             <label htmlFor="titulo">Título</label>
                             <input
@@ -229,15 +303,57 @@ function Dashboard() {
                                     <li key={anotacao.id}>
                                         <h3>{anotacao.titulo}</h3>
                                         <p>{anotacao.conteudo}</p>
+
+                                        <button type="button" onClick={() => {setAnotacaoEmEdicao(anotacao);
+                                            setMensagemEdicao('');
+                                            setMensagemExclusao('');
+                                            }}
+                                            >Editar
+                                        </button>
+
+                                        <button type="button" onClick={() => handleExcluirAnotacao(anotacao.id)}
+                                            >Excluir
+                                        </button>
+                                        
+                                            {anotacaoEmEdicao && anotacaoEmEdicao.id === anotacao.id && (
+                                                <form onSubmit={enviarFormularioEdicao}>
+                                                    <label htmlFor="titulo-edicao">Título</label>
+                                                    <input
+                                                        type="text"
+                                                        id="titulo-edicao"
+                                                        value={anotacaoEmEdicao.titulo}
+                                                        onChange={(e) => setAnotacaoEmEdicao({...anotacaoEmEdicao, titulo: e.target.value})}
+                                                        required
+                                                    />
+                                                    <label htmlFor="conteudo-edicao">Conteúdo</label>
+                                                    <textarea
+                                                        id="conteudo-edicao"
+                                                        value={anotacaoEmEdicao.conteudo}
+                                                        onChange={(e) => setAnotacaoEmEdicao({...anotacaoEmEdicao, conteudo: e.target.value})}
+                                                        required
+                                                    />
+                                                    <button type="submit">Atualizar</button>
+                                                    <button type="button" onClick={() => {setAnotacaoEmEdicao(null);setMensagemEdicao('');}}>Cancelar</button>
+                                                </form>  
+                                            )}
                                     </li>
                                 ))}
                             </ul>
                         ) : (
-                            <p>Nenhuma anotação cadastrada nesta matéria.</p>
+                              <p>Nenhuma anotação cadastrada nesta matéria.</p>
                         )}
                     </section>
                 )}
 
+                {materiaSelecionada && (
+                     <section className="dashboard-question-link">
+                        <button 
+                        type="button" onClick={() => setMostrarPerguntas(true)}>
+                        Ver perguntas
+                        </button>
+                     </section>
+                )}
+                
                 <footer className="dashboard-footer">
                     <span>Um passo de cada vez.</span>
                     <span>Seu aprendizado, no seu tempo.</span>

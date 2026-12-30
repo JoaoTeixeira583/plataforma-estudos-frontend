@@ -5,8 +5,11 @@ import {criarPergunta} from "../services/perguntaService";
 import {atualizarPergunta} from "../services/perguntaService";
 import {deletarPergunta} from "../services/perguntaService";
 import  GerarPerguntas  from "./GerarPerguntas";
+import {responderPergunta} from "../services/respostaService"
+import { listarRespostasPorMateria } from "../services/respostaService";
 
 function Perguntas({ materiaSelecionada, onVoltar }) {
+
     const [perguntas, setPerguntas] = useState([]);
     const [enunciado, setEnunciado] = useState('');
     const [nivel, setNivel] = useState('');
@@ -19,17 +22,22 @@ function Perguntas({ materiaSelecionada, onVoltar }) {
     const [mensagemEdicao, setMensagemEdicao] = useState('');
     const [mensagemExclusao, setMensagemExclusao] = useState('');
     const [mostrarGerarPerguntas,setMostrarGerarPerguntas] = useState(false);
+    const [perguntaRespondendo,setPerguntaRespondendo] = useState(null);
+    const [conteudoResposta,setConteudoResposta] = useState('');
+    const [mensagemResposta,setMensagemResposta] = useState('');
+    const [enviandoResposta,setEnviandoResposta] = useState(false);
+    const [respostas,setRespostas] = useState([]);
 
     // busca a pergunta da matéria selecionada
     useEffect(() => {
         const token = localStorage.getItem('token');
 
-        if (materiaSelecionada && token) {
+        if (materiaSelecionada && token && !mostrarGerarPerguntas) {
             listarPerguntasPorMateria(materiaSelecionada.id,token)
                 .then((data) => setPerguntas(data))
                 .catch((error) => console.error('Erro ao carregar perguntas:', error));
         }
-    }, [materiaSelecionada]);
+    }, [materiaSelecionada,mostrarGerarPerguntas]);
 
     // busca as anotações da matéria selecionada
     useEffect(() => {
@@ -41,6 +49,17 @@ function Perguntas({ materiaSelecionada, onVoltar }) {
                 .catch((error) => console.error('Erro ao carregar anotações:', error));
         }
     }, [materiaSelecionada]);
+
+    // buscar resposta da matéria selecioanada
+    useEffect(() => {
+        const token = localStorage.getItem('token');
+
+        if(materiaSelecionada && token){
+           listarRespostasPorMateria(materiaSelecionada.id,token)
+           .then((data) => setRespostas(data))
+           .catch((error) => console.error('Erro ao carregar resposta:', error))
+        }
+    },[materiaSelecionada])
 
     async function enviarFormularioPergunta(event) {
         event.preventDefault();
@@ -146,6 +165,34 @@ function Perguntas({ materiaSelecionada, onVoltar }) {
           onVoltar={() => setMostrarGerarPerguntas(false)}
         />
        ) 
+    }
+
+    async function enviarFormularioResposta(event) {
+        event.preventDefault();
+        setMensagemResposta('');
+
+        const token = localStorage.getItem('token');
+
+        if(!token){
+           setMensagemResposta('Você precisa estar logado para responder perguntas');
+           return;
+        }
+        if(!perguntaRespondendo){
+            setMensagemResposta('Selecione uma pergunta antes de enviar sua resposta');
+            return;
+        }
+
+        setEnviandoResposta(true);
+
+        try {
+            const resultado = await responderPergunta(token,perguntaRespondendo.id,conteudoResposta)
+            setRespostas((listaAnterior) => [...listaAnterior, resultado]);
+        } catch (error) {
+            setMensagemResposta('Não foi possível enviar ou corrigir sua resposta. Tente novamente');
+        } finally{
+            // finally serve que volte para false mesmo se aconteça nos dois casos
+            setEnviandoResposta(false);
+        }
     }
 
     return(
@@ -263,6 +310,10 @@ function Perguntas({ materiaSelecionada, onVoltar }) {
                                     Deletar
                                 </button>
 
+                                <button type="button" onClick={() => {setPerguntaRespondendo(pergunta); setConteudoResposta(''); setMensagemResposta('')}}>
+                                             Responder
+                                </button>
+
                                 {perguntaEmEdicao?.id === pergunta.id && (
                                     <form onSubmit={enviarFormularioEdicaoPergunta}>
                                         <label htmlFor="enunciado-edicao"> Enunciado </label>
@@ -313,8 +364,51 @@ function Perguntas({ materiaSelecionada, onVoltar }) {
                                         <button type ="button" onClick={() => {setPerguntaEmEdicao(null); setMensagemEdicao('')}}>
                                             Cancelar
                                         </button>
-                                    </form>
-                                )}
+                                           </form>
+                                         )}
+
+                                    {perguntaRespondendo?.id === pergunta.id &&(
+                                        <form onSubmit={enviarFormularioResposta}>
+                                            <label htmlFor="respostas">Sua resposta</label>
+                                            <textarea
+                                            id="respostas"
+                                            value={conteudoResposta}
+                                            onChange={e=>setConteudoResposta(e.target.value)}
+                                            required
+                                            >
+                                            </textarea>
+
+                                            <button type="submit" disabled={enviandoResposta}>
+                                                {enviandoResposta ? 'Corrigindo resposta...' : 'Enviar resposta'}
+                                            </button>
+                                        </form>
+                                    )}
+                                    
+                                    <section>
+                                        <h3>Histórico de respostas</h3>
+                                        {/* junta filter com map */}
+
+                                        {respostas.some((resposta =>{
+                                            return resposta.perguntaId === pergunta.id
+                                        })) ? (
+                                        <ul>
+                                        {respostas.filter((resposta) => resposta.perguntaId === pergunta.id)
+                                        .map((resposta)=>(
+
+                                           <li key={resposta.id}>
+                                             <div>
+                                              <p>{resposta.conteudo}</p>
+                                              <p>{resposta.nota}</p>
+                                              <p>{resposta.feedbackIa}</p>
+                                              <p>{resposta.respondidaEm}</p>
+                                            </div>
+                                          </li> 
+                                        ))}
+                                        </ul> 
+                                        ) : 
+                                        <p>Esta pergunta ainda não foi respondida.</p>
+                                    }
+                                    </section>
                             </li>
                         ))}
                     </ul>

@@ -10,6 +10,7 @@ function GerarPerguntas({ materiaSelecionada , onVoltar }){
     const [tipo,setTipo] = useState('');
     const [quantidade,setQuantidade] = useState(1);
     const [mensagem,setMensagem] = useState('');
+    const [gerandoPerguntas,setGerandoPerguntas] = useState(false);
 
     useEffect(()=> {
         const token = localStorage.getItem('token');
@@ -40,11 +41,16 @@ function GerarPerguntas({ materiaSelecionada , onVoltar }){
             quantidade: Number(quantidade) 
         }
 
+        setGerandoPerguntas(true)
+
         try {
             const perguntasGeradas = await gerarPerguntas(token,dadosGeracao);
             setMensagem("Perguntas geradas com sucesso!");
+            onVoltar();
         } catch (error) {
             setMensagem("Não foi possível gerar as perguntas. Tente novamente");
+        } finally {
+            setGerandoPerguntas(false)
         }
     }
 
@@ -105,7 +111,10 @@ function GerarPerguntas({ materiaSelecionada , onVoltar }){
                 required
                 />   
 
-                <button type="submit">Gerar Perguntas</button>
+                <button type="submit" disabled={gerandoPerguntas}>
+                    {gerandoPerguntas ? 'Gerando perguntas...' : 'Gerar perguntas'}
+                </button>
+
             </form>
 
             {mensagem && (

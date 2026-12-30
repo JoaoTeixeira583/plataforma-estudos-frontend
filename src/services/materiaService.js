@@ -7,6 +7,8 @@ export async function listarMinhasMaterias(token) {
         }
     });
 
+    
+
     const dados = await response.json();
 
     if(!response.ok){

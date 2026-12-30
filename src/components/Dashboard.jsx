@@ -7,6 +7,7 @@ import {
     excluirAnotacao
 } from '../services/anotacaoService';
 import Perguntas from './Perguntas';
+import TutorChat from './TutorChat';
 
 function Dashboard() {
     const [materias, setMaterias] = useState([]);
@@ -21,6 +22,7 @@ function Dashboard() {
     const [mensagemEdicao, setMensagemEdicao] = useState('');
     const [mensagemExclusao, setMensagemExclusao] = useState('');
     const [mostrarPerguntas, setMostrarPerguntas] = useState(false);
+    const [mostrarTutorChat,setMostrarTutorChat] = useState(false)
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -182,8 +184,16 @@ function Dashboard() {
             <Perguntas
                 materiaSelecionada={materiaSelecionada}
                 onVoltar={() => setMostrarPerguntas(false)}
-            />
+            />    
         );
+    }
+
+    if (mostrarTutorChat){
+        return(
+            <TutorChat
+            onVoltar={() => setMostrarTutorChat(false)}
+            />
+        )
     }
 
     return (
@@ -360,6 +370,13 @@ function Dashboard() {
                         onClick={() => setMostrarPerguntas(true)}
                     >
                         Ver perguntas
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setMostrarTutorChat(true)}
+                    >
+                        Abrir tutor com IA
                     </button>
                 </section>
             )}

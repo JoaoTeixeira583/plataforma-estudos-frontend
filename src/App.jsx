@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 function App() {
 
+  // para ficar autenticada depois de o site atualizar o site
   const [pessoaAutenticada, setPessoaAutenticada] = useState(false);
 
   function concluirLogin(){

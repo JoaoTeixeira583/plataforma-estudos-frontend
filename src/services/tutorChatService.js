@@ -35,3 +35,39 @@ export async function enviarMensagem(token,conversaId,conteudo) {
 
     return dados;
 }
+
+export async function listarHistorico(token,conversaId) {
+     const response = await fetch(`${import.meta.env.VITE_API_URL}/conversas/${conversaId}/mensagens`, { 
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    const dados = await response.json();
+
+     if(!response.ok){
+        throw new Error(dados.mensagem || 'Erro ao listar historico');
+    }
+
+    return dados;
+}
+
+export async function listarConversas(token) {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/conversas`, { 
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    const dados = await response.json();
+
+     if(!response.ok){
+        throw new Error(dados.mensagem || 'Erro ao listar conversas');
+    }
+
+    return dados;
+}

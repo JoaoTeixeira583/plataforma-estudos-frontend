@@ -19,3 +19,21 @@ export async function login(email,senha){
     // devolve o token de autenticação retornado pela API.
     return dados.token;
 }
+
+export async function cadastrarUsuario(nome,email,senha){
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/usuarios`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ nome, email, senha })
+    });
+
+    const dados = await response.json();
+
+    if(!response.ok){
+        throw new Error(dados.mensagem || 'Erro ao cadastrar usuário');
+    }
+
+    return dados;
+}

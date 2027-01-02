@@ -1,12 +1,12 @@
 import {useState, useEffect} from "react";
 import {listarPerguntasPorMateria} from "../services/perguntaService";
-import {excluirAnotacao, listarAnotacoesPorMateria} from "../services/anotacaoService";
 import {criarPergunta} from "../services/perguntaService";
 import {atualizarPergunta} from "../services/perguntaService";
 import {deletarPergunta} from "../services/perguntaService";
 import  GerarPerguntas  from "./GerarPerguntas";
 import {responderPergunta} from "../services/respostaService"
 import { listarRespostasPorMateria } from "../services/respostaService";
+import { listarAnotacoesPorMateria } from "../services/anotacaoService";
 
 function Perguntas({ materiaSelecionada, onVoltar }) {
 
@@ -187,7 +187,7 @@ function Perguntas({ materiaSelecionada, onVoltar }) {
         try {
             const resultado = await responderPergunta(token,perguntaRespondendo.id,conteudoResposta)
             setRespostas((listaAnterior) => [...listaAnterior, resultado]);
-        } catch (error) {
+        } catch {
             setMensagemResposta('Não foi possível enviar ou corrigir sua resposta. Tente novamente');
         } finally{
             // finally serve que volte para false mesmo se aconteça nos dois casos
@@ -286,6 +286,12 @@ function Perguntas({ materiaSelecionada, onVoltar }) {
                 {mensagemExclusao && (
                     <p role="status">
                        {mensagemExclusao}
+                    </p>
+                )}
+
+                {mensagemResposta && (
+                    <p role="status">
+                       {mensagemResposta}
                     </p>
                 )}
 

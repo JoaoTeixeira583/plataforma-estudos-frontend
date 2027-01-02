@@ -71,3 +71,36 @@ export async function listarConversas(token) {
 
     return dados;
 }
+
+export async function renomearConversa(token,conversaId,titulo){
+       const response = await fetch(`${import.meta.env.VITE_API_URL}/conversas/${conversaId}/titulo`, { 
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body:JSON.stringify({titulo})
+        });
+    
+    const dados = await response.json();
+
+     if(!response.ok){
+        throw new Error(dados.mensagem || 'Erro ao atualizar titulo');
+    }
+
+    return dados;
+}
+
+export async function excluirConversa(token,conversaId){
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/conversas/${conversaId}`, { 
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        },
+    });
+
+    if(!response.ok){
+        const dados = await response.json();
+        throw new Error(dados.mensagem || 'Erro ao excluir conversa');
+    }
+}

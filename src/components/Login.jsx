@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { login } from "../services/authService";
 
 
-function Login({ onLoginSucesso }) {
+function Login({ onLoginSucesso,abrirCadastro }) {
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
     const [mensagem, setMensagem] = useState('');
@@ -92,6 +92,13 @@ function Login({ onLoginSucesso }) {
                             </p>
                         )}
                     </form>
+
+                    <button
+                      type="button"
+                      onClick={abrirCadastro}
+                    >
+                      Não tem uma conta? Cadastre-se
+                    </button>
 
                     <p className="secure-note">
                         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">

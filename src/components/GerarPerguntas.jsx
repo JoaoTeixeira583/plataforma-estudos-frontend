@@ -44,10 +44,10 @@ function GerarPerguntas({ materiaSelecionada , onVoltar }){
         setGerandoPerguntas(true)
 
         try {
-            const perguntasGeradas = await gerarPerguntas(token,dadosGeracao);
+            await gerarPerguntas(token,dadosGeracao);
             setMensagem("Perguntas geradas com sucesso!");
             onVoltar();
-        } catch (error) {
+        } catch {
             setMensagem("Não foi possível gerar as perguntas. Tente novamente");
         } finally {
             setGerandoPerguntas(false)

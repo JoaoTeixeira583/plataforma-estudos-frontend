@@ -9,7 +9,7 @@ import {
 import Perguntas from './Perguntas';
 import TutorChat from './TutorChat';
 
-function Dashboard() {
+function Dashboard({onSair}) {
     const [materias, setMaterias] = useState([]);
     const [nome, setNome] = useState('');
     const [mensagem, setMensagem] = useState('');
@@ -37,8 +37,7 @@ function Dashboard() {
     }, []);
 
     useEffect(() => {
-        setAnotacoes([]);
-
+        
         const token = localStorage.getItem('token');
 
         if (materiaSelecionada && token) {
@@ -192,6 +191,7 @@ function Dashboard() {
         return(
             <TutorChat
             onVoltar={() => setMostrarTutorChat(false)}
+            onSair={onSair}
             />
         )
     }
@@ -201,6 +201,10 @@ function Dashboard() {
             <header>
                 <h1>Plataforma de Estudos</h1>
             </header>
+
+            <button type="button" onClick={onSair}>
+                Sair da Conta
+            </button>
 
             <section>
                 <h2>Minhas matérias</h2>
